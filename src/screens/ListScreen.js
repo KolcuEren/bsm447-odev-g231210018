@@ -5,6 +5,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 
@@ -14,6 +15,7 @@ import { API_URL } from '../constants/api';
 export default function ListScreen({ navigation }) {
   // 1. DURUM (STATE)
   const [news, setNews] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -41,9 +43,27 @@ export default function ListScreen({ navigation }) {
     loadNews();
   }, []);
 
-  // 3. EKRAN
+  // 3. ARAMA SÜZGECİ
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredNews = normalizedSearch
+    ? news.filter((item) =>
+        (item.title || '').toLowerCase().includes(normalizedSearch)
+      )
+    : news;
+
+  // 4. EKRAN
   return (
     <View style={styles.container}>
+      <TextInput
+        style={styles.search}
+        placeholder="Haberlerde ara..."
+        placeholderTextColor="#94a3b8"
+        value={search}
+        onChangeText={setSearch}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+
       {loading && (
         <ActivityIndicator size="large" color="#2563eb" style={styles.loader} />
       )}
@@ -59,8 +79,9 @@ export default function ListScreen({ navigation }) {
 
       {!loading && !error && (
         <FlatList
-          data={news}
+          data={filteredNews}
           keyExtractor={(item) => String(item.objectID)}
+          keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
             <NewsCard
               item={item}
@@ -69,7 +90,11 @@ export default function ListScreen({ navigation }) {
           )}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           ListEmptyComponent={
-            <Text style={styles.empty}>Gösterilecek haber bulunamadı.</Text>
+            <Text style={styles.empty}>
+              {normalizedSearch
+                ? 'Aramanızla eşleşen haber bulunamadı.'
+                : 'Gösterilecek haber bulunamadı.'}
+            </Text>
           }
         />
       )}
@@ -77,11 +102,24 @@ export default function ListScreen({ navigation }) {
   );
 }
 
-// 4. STİLLER
+// 5. STİLLER
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8fafc',
+  },
+  search: {
+    height: 44,
+    marginHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 10,
+    backgroundColor: '#fff',
+    fontSize: 16,
+    color: '#0f172a',
   },
   loader: {
     marginTop: 40,
