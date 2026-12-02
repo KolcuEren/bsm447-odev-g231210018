@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { getFallbackUrl } from '../constants/api';
+import { useSaved } from '../context/SavedContext';
 import {
   formatDate,
   formatRelativeTime,
@@ -17,7 +18,8 @@ import {
 } from '../utils/formatters';
 
 export default function DetailScreen({ route }) {
-  // 1. PARAMETRE VE VERİ
+  // 1. PARAMETRE VE KAYIT DURUMU
+  const { isSaved, toggleSave } = useSaved();
   const item = route.params?.item;
 
   if (!item) {
@@ -28,6 +30,7 @@ export default function DetailScreen({ route }) {
     );
   }
 
+  const saved = isSaved(item.objectID);
   const points = item.points ?? 0;
   const comments = item.num_comments ?? 0;
   const popular = isPopularStory(points);
@@ -97,6 +100,24 @@ export default function DetailScreen({ route }) {
         ]}
       >
         <Text style={styles.openButtonText}>Haberi aç</Text>
+      </Pressable>
+
+      <Pressable
+        onPress={() => toggleSave(item)}
+        style={({ pressed }) => [
+          styles.saveButton,
+          saved ? styles.removeButton : styles.addButton,
+          pressed && styles.buttonPressed,
+        ]}
+      >
+        <Text
+          style={[
+            styles.saveButtonText,
+            saved ? styles.removeButtonText : styles.addButtonText,
+          ]}
+        >
+          {saved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
       </Pressable>
     </ScrollView>
   );
@@ -192,5 +213,33 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '700',
+  },
+  saveButton: {
+    marginTop: 12,
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+  },
+  addButton: {
+    backgroundColor: '#fff',
+    borderColor: '#2563eb',
+  },
+  removeButton: {
+    backgroundColor: '#fef2f2',
+    borderColor: '#fca5a5',
+  },
+  buttonPressed: {
+    opacity: 0.8,
+  },
+  saveButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  addButtonText: {
+    color: '#2563eb',
+  },
+  removeButtonText: {
+    color: '#b91c1c',
   },
 });
