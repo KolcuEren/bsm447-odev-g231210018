@@ -11,9 +11,11 @@ import {
 
 import NewsCard from '../components/NewsCard';
 import { API_URL } from '../constants/api';
+import { useTheme } from '../context/ThemeContext';
 
 export default function ListScreen({ navigation }) {
   // 1. DURUM (STATE)
+  const { colors } = useTheme();
   const [news, setNews] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -53,11 +55,18 @@ export default function ListScreen({ navigation }) {
 
   // 4. EKRAN
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <TextInput
-        style={styles.search}
+        style={[
+          styles.search,
+          {
+            backgroundColor: colors.inputBg,
+            borderColor: colors.inputBorder,
+            color: colors.text,
+          },
+        ]}
         placeholder="Haberlerde ara..."
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={colors.placeholder}
         value={search}
         onChangeText={setSearch}
         autoCapitalize="none"
@@ -65,12 +74,18 @@ export default function ListScreen({ navigation }) {
       />
 
       {loading && (
-        <ActivityIndicator size="large" color="#2563eb" style={styles.loader} />
+        <ActivityIndicator
+          size="large"
+          color={colors.primary}
+          style={styles.loader}
+        />
       )}
 
       {error && (
-        <View style={styles.errorBox}>
-          <Text style={styles.errorText}>{error}</Text>
+        <View style={[styles.errorBox, { backgroundColor: colors.dangerBg }]}>
+          <Text style={[styles.errorText, { color: colors.dangerText }]}>
+            {error}
+          </Text>
           <Pressable style={styles.retry} onPress={loadNews}>
             <Text style={styles.retryText}>Tekrar dene</Text>
           </Pressable>
@@ -88,9 +103,13 @@ export default function ListScreen({ navigation }) {
               onPress={() => navigation.navigate('Detay', { item })}
             />
           )}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ItemSeparatorComponent={() => (
+            <View
+              style={[styles.separator, { backgroundColor: colors.border }]}
+            />
+          )}
           ListEmptyComponent={
-            <Text style={styles.empty}>
+            <Text style={[styles.empty, { color: colors.mutedText }]}>
               {normalizedSearch
                 ? 'Aramanızla eşleşen haber bulunamadı.'
                 : 'Gösterilecek haber bulunamadı.'}
@@ -106,7 +125,6 @@ export default function ListScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
   },
   search: {
     height: 44,
@@ -115,11 +133,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
     borderRadius: 10,
-    backgroundColor: '#fff',
     fontSize: 16,
-    color: '#0f172a',
   },
   loader: {
     marginTop: 40,
@@ -129,10 +144,8 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    backgroundColor: '#fef2f2',
   },
   errorText: {
-    color: '#b91c1c',
     textAlign: 'center',
   },
   retry: {
@@ -140,7 +153,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 8,
-    backgroundColor: '#b91c1c',
+    backgroundColor: '#dc2626',
   },
   retryText: {
     color: '#fff',
@@ -148,11 +161,9 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
-    backgroundColor: '#e2e8f0',
   },
   empty: {
     padding: 32,
     textAlign: 'center',
-    color: '#94a3b8',
   },
 });

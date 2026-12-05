@@ -11,6 +11,7 @@ import {
 
 import { getFallbackUrl } from '../constants/api';
 import { useSaved } from '../context/SavedContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   formatDate,
   formatRelativeTime,
@@ -18,14 +19,19 @@ import {
 } from '../utils/formatters';
 
 export default function DetailScreen({ route }) {
-  // 1. PARAMETRE VE KAYIT DURUMU
+  // 1. PARAMETRE, TEMA VE KAYIT DURUMU
   const { isSaved, toggleSave } = useSaved();
+  const { colors } = useTheme();
   const item = route.params?.item;
 
   if (!item) {
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>Haber bilgisi bulunamadı.</Text>
+      <View
+        style={[styles.emptyContainer, { backgroundColor: colors.background }]}
+      >
+        <Text style={[styles.emptyText, { color: colors.mutedText }]}>
+          Haber bilgisi bulunamadı.
+        </Text>
       </View>
     );
   }
@@ -52,41 +58,66 @@ export default function DetailScreen({ route }) {
 
   // 3. EKRAN
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.card}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      contentContainerStyle={styles.content}
+    >
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}
+      >
         {popular && (
-          <View style={styles.popularBadge}>
-            <Text style={styles.popularBadgeText}>Popüler</Text>
+          <View
+            style={[styles.popularBadge, { backgroundColor: colors.badgeBg }]}
+          >
+            <Text style={[styles.popularBadgeText, { color: colors.badgeText }]}>
+              Popüler
+            </Text>
           </View>
         )}
 
-        <Text style={styles.title}>{item.title}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Yazar</Text>
-          <Text style={styles.value}>{item.author || 'Bilinmiyor'}</Text>
+        <View style={[styles.infoRow, { borderTopColor: colors.border }]}>
+          <Text style={[styles.label, { color: colors.mutedText }]}>Yazar</Text>
+          <Text style={[styles.value, { color: colors.text }]}>
+            {item.author || 'Bilinmiyor'}
+          </Text>
         </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Tarih</Text>
-          <Text style={styles.value}>
+        <View style={[styles.infoRow, { borderTopColor: colors.border }]}>
+          <Text style={[styles.label, { color: colors.mutedText }]}>Tarih</Text>
+          <Text style={[styles.value, { color: colors.text }]}>
             {relativeTime ? `${formattedDate} (${relativeTime})` : formattedDate}
           </Text>
         </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Puan</Text>
-          <Text style={styles.value}>{points}</Text>
+        <View style={[styles.infoRow, { borderTopColor: colors.border }]}>
+          <Text style={[styles.label, { color: colors.mutedText }]}>Puan</Text>
+          <Text style={[styles.value, { color: colors.text }]}>{points}</Text>
         </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Yorum</Text>
-          <Text style={styles.value}>{comments}</Text>
+        <View style={[styles.infoRow, { borderTopColor: colors.border }]}>
+          <Text style={[styles.label, { color: colors.mutedText }]}>Yorum</Text>
+          <Text style={[styles.value, { color: colors.text }]}>{comments}</Text>
         </View>
 
-        <View style={[styles.infoRow, styles.lastInfoRow]}>
-          <Text style={styles.label}>Bağlantı</Text>
-          <Text style={styles.urlValue} numberOfLines={2}>
+        <View
+          style={[
+            styles.infoRow,
+            styles.lastInfoRow,
+            { borderTopColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.label, { color: colors.mutedText }]}>
+            Bağlantı
+          </Text>
+          <Text
+            style={[styles.urlValue, { color: colors.primary }]}
+            numberOfLines={2}
+          >
             {targetUrl}
           </Text>
         </View>
@@ -106,14 +137,22 @@ export default function DetailScreen({ route }) {
         onPress={() => toggleSave(item)}
         style={({ pressed }) => [
           styles.saveButton,
-          saved ? styles.removeButton : styles.addButton,
+          saved
+            ? {
+                backgroundColor: colors.dangerBg,
+                borderColor: colors.dangerBorder,
+              }
+            : {
+                backgroundColor: colors.surface,
+                borderColor: colors.primary,
+              },
           pressed && styles.buttonPressed,
         ]}
       >
         <Text
           style={[
             styles.saveButtonText,
-            saved ? styles.removeButtonText : styles.addButtonText,
+            { color: saved ? colors.dangerText : colors.primary },
           ]}
         >
           {saved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
@@ -127,46 +166,38 @@ export default function DetailScreen({ route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
   },
   content: {
     padding: 16,
   },
   emptyContainer: {
     flex: 1,
-    backgroundColor: '#f8fafc',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
   emptyText: {
     fontSize: 16,
-    color: '#64748b',
   },
   card: {
-    backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
   },
   popularBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#fef3c7',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
     marginBottom: 8,
   },
   popularBadgeText: {
-    color: '#b45309',
     fontSize: 12,
     fontWeight: '700',
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#0f172a',
     lineHeight: 28,
     marginBottom: 16,
   },
@@ -176,7 +207,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: '#e2e8f0',
     gap: 12,
   },
   lastInfoRow: {
@@ -185,19 +215,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748b',
   },
   value: {
     flex: 1,
     textAlign: 'right',
     fontSize: 14,
-    color: '#0f172a',
   },
   urlValue: {
     flex: 1,
     textAlign: 'right',
     fontSize: 13,
-    color: '#2563eb',
   },
   openButton: {
     marginTop: 16,
@@ -221,25 +248,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
   },
-  addButton: {
-    backgroundColor: '#fff',
-    borderColor: '#2563eb',
-  },
-  removeButton: {
-    backgroundColor: '#fef2f2',
-    borderColor: '#fca5a5',
-  },
   buttonPressed: {
     opacity: 0.8,
   },
   saveButtonText: {
     fontSize: 16,
     fontWeight: '700',
-  },
-  addButtonText: {
-    color: '#2563eb',
-  },
-  removeButtonText: {
-    color: '#b91c1c',
   },
 });
