@@ -43,7 +43,7 @@ React Native ve Expo kullanılarak geliştirilmiş, Hacker News (Algolia) üzeri
 
 ## Ekran Kaydı (En Fazla 1 Dakika)
 
-- *(Eklenecek — Liste, Detay, Kaydedilenler, karanlık/aydınlık tema ve kapatıp açınca kalıcılığı gösteren ≤ 1 dakikalık ekran kaydı bağlantısı)*
+- **Ekran Kaydı (Google Drive):** https://drive.google.com/drive/folders/1o48dq0XqeepHBnuEUC2sSgPhjLeqlsWM?usp=sharing
 
 ## Kurulum ve Çalıştırma
 
